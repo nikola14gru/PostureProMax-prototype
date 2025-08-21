@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PostureProMax - Your Posture Health Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .settings-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .settings-row label {
+            font-weight: 600;
+            min-width: 120px;
+        }
+
+        .time-input {
+            padding: 10px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 80px;
+            text-align: center;
+        }
+
+        .time-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .status.active {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(0, 0, 0, 0.95) !important;
+            z-index: 2147483647 !important;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: absolute !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) !important;
+            background: white !important;
+            padding: 50px !important;
+            border-radius: 25px !important;
+            text-align: center;
+            max-width: 700px;
+            width: 90%;
+            animation: slideIn 0.3s ease, pulse 2s infinite alternate;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4) !important;
+            border: 3px solid #667eea !important;
+        }
+
+        .completion-modal {
+            display: none;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: linear-gradient(135deg, rgba(72, 187, 120, 0.95), rgba(56, 161, 105, 0.95)) !important;
+            z-index: 2147483647 !important;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .completion-content {
+            position: absolute !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) !important;
+            background: white !important;
+            padding: 60px !important;
+            border-radius: 30px !important;
+            text-align: center;
+            max-width: 800px;
+            width: 90%;
+            animation: slideIn 0.5s ease;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.3) !important;
+            border: 5px solid #48bb78 !important;
+        }
+
+        .completion-content h2 {
+            color: #48bb78 !important;
+            font-size: 3em !important;
+            margin-bottom: 20px;
+        }
+
+        .celebration {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: bounce 1s infinite;
+        }
+
+        .exercise-container {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .timer-display {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .exercise-title {
+            font-size: 1.8em;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .exercise-description {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translate(-50%, -60%); opacity: 0; }
+            to { transform: translate(-50%, -50%); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            from { 
+                transform: translate(-50%, -50%) scale(1);
+                box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 0 rgba(102, 126, 234, 0.7);
+            }
+            to { 
+                transform: translate(-50%, -50%) scale(1.02);
+                box-shadow: 0 25px 80px rgba(0,0,0,0.5), 0 0 0 10px rgba(102, 126, 234, 0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .exercise-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+        }
+
+        .btn-warning:hover {
+            background: #dd6b20;
+        }
+
+        .btn-info {
+            background: #4299e1;
+        }
+
+        .btn-info:hover {
+            background: #3182ce;
+        }
+
+        .modal-content h2 {
+            color: #667eea !important;
+            margin-bottom: 20px;
+            font-size: 2.2em !important;
+        }
+
+        .modal-content p {
+            font-size: 1.3em !important;
+            margin-bottom: 30px !important;
+            color: #333 !important;
+            font-weight: 500;
+        }
+
+        .modal .btn {
+            font-size: 18px !important;
+            padding: 15px 30px !important;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🧘 PostureProMax</h1>
+            <p>Your Personal Posture Health Assistant</p>
+        </div>
+
+        <!-- Settings Panel -->
+        <div class="settings-panel">
+            <h2 style="margin-bottom: 20px; color: #667eea;">⚙️ Reminder Settings</h2>
+            
+            <div class="settings-row">
+                <label>Interval:</label>
+                <input type="number" id="hours" class="time-input" value="0" min="0" max="23">
+                <span>h</span>
+                <input type="number" id="minutes" class="time-input" value="30" min="0" max="59">
+                <span>min</span>
+                <input type="number" id="seconds" class="time-input" value="0" min="0" max="59">
+                <span>sec</span>
+            </div>
+
+            <div class="settings-row">
+                <button id="startBtn" class="btn">🚀 Start Reminders</button>
+                <button id="stopBtn" class="btn" disabled>⏹️ Stop</button>
+                <button id="testBtn" class="btn btn-warning">🧪 Start Now</button>
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div id="status" class="status">
+            <h3>Reminders Disabled</h3>
+            <p>Set up interval and press "Start"</p>
+        </div>
+
+        <!-- Exercise Container -->
+        <div id="exerciseContainer" class="exercise-container">
+            <h2 id="exerciseTitle" class="exercise-title"></h2>
+            <p id="exerciseDescription" class="exercise-description"></p>
+            
+            <div id="player" style="width: 100%; max-width: 500px; height: 300px; margin: 20px auto; border-radius: 10px; overflow: hidden;"></div>
+            
+            <div class="timer-display" id="exerciseTimer">06:59</div>
+            
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+
+            <div class="exercise-controls">
+                <button id="previousBtn" class="btn btn-info" style="display: none;">⏮️ Previous</button>
+                <button id="pauseBtn" class="btn">⏸️ Pause</button>
+                <button id="skipBtn" class="btn btn-warning">⏭️ Skip</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reminder Modal -->
+    <div id="reminderModal" class="modal">
+        <div class="modal-content">
+            <h2>⏰ Time for Exercises!</h2>
+            <p>Time to take a break and take care of your posture</p>
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <button id="startExerciseBtn" class="btn btn-success">🧘 Start Exercises</button>
+                <button id="snoozeBtn" class="btn btn-warning">😴 Remind in 5 min</button>
+                <button id="dismissBtn" class="btn">❌ Skip</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Completion Modal -->
+    <div id="completionModal" class="completion-modal">
+        <div class="completion-content">
+            <div class="celebration">🎉✨🏆✨🎉</div>
+            <h2>Excellent Work!</h2>
+            <p style="font-size: 1.4em; color: #333; margin: 20px 0; font-weight: 600;">
+                🎯 You've successfully completed all your posture exercises!
+            </p>
+            <div style="background: #f7fafc; padding: 20px; border-radius: 15px; margin: 25px 0; border-left: 5px solid #48bb78;">
+                <p style="font-size: 1.2em; color: #2d3748; margin: 0;">
+                    <strong>Next reminder in:</strong> <span id="nextReminderTime" style="color: #48bb78; font-weight: bold;">30 minutes</span>
+                </p>
+                <p style="font-size: 1em; color: #4a5568; margin: 10px 0 0 0;">
+                    Keep up the great work! Regular exercise breaks help maintain better posture and reduce strain.
+                </p>
+            </div>
+            <button id="completionOkBtn" class="btn btn-success" style="font-size: 18px; padding: 15px 40px;">
+                ✅ Got it!
+            </button>
+        </div>
+    </div>
+
+    <!-- YouTube Player API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        // Exercise data
+        const exercises = [
+            {
+                title: "Neck Stretching",
+                description: "Gentle neck stretches including shoulder rolls, ear to shoulder, and chin tucks",
+                videoId: "t-1Z2ZYpmt0",
+                startTime: 30,
+                endTime: 449,
+                duration: 419
+            },
+            {
+                title: "Shoulders Stretching", 
+                description: "Upper back stretches to relieve desk tension and improve posture",
+                videoId: "TMDX7hdQKSY",
+                startTime: 29,
+                endTime: 320,
+                duration: 291
+            },
+            {
+                title: "Back Stretching",
+                description: "Back stretches and movements for spinal health",
+                videoId: "-80nuiRxws0",
+                startTime: 9,
+                endTime: 325,
+                duration: 316
+            }
+        ];
+
+        // State variables
+        let reminderInterval = null;
+        let exerciseTimer = null;
+        let currentExerciseIndex = 0;
+        let timeLeft = 0;
+        let isPaused = false;
+        let player = null;
+        let youtubeAPIReady = false;
+
+        // DOM elements
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const testBtn = document.getElementById('testBtn');
+        const status = document.getElementById('status');
+        const reminderModal = document.getElementById('reminderModal');
+        const completionModal = document.getElementById('completionModal');
+        const exerciseContainer = document.getElementById('exerciseContainer');
+        const exerciseTitle = document.getElementById('exerciseTitle');
+        const exerciseDescription = document.getElementById('exerciseDescription');
+        const exerciseTimerDisplay = document.getElementById('exerciseTimer');
+        const progressFill = document.getElementById('progressFill');
+        const previousBtn = document.getElementById('previousBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const skipBtn = document.getElementById('skipBtn');
+        const nextReminderTime = document.getElementById('nextReminderTime');
+
+        // YouTube Player API ready
+        function onYouTubeIframeAPIReady() {
+            console.log('YouTube API Ready');
+            youtubeAPIReady = true;
+        }
+
+        // Create YouTube player
+        function createPlayer(videoId, startTime, endTime) {
+            if (!youtubeAPIReady) {
+                console.log('YouTube API not ready yet');
+                setTimeout(() => createPlayer(videoId, startTime, endTime), 1000);
+                return;
+            }
+
+            try {
+                if (player) {
+                    player.destroy();
+                }
+
+                player = new YT.Player('player', {
+                    height: '300',
+                    width: '500',
+                    videoId: videoId,
+                    playerVars: {
+                        start: startTime,
+                        end: endTime,
+                        autoplay: 1,
+                        rel: 0,
+                        modestbranding: 1,
+                        controls: 1
+                    },
+                    events: {
+                        'onReady': onPlayerReady,
+                        'onError': onPlayerError
+                    }
+                });
+            } catch (error) {
+                console.error('Error creating YouTube player:', error);
+            }
+        }
+
+        function onPlayerReady(event) {
+            console.log('Player ready');
+        }
+
+        function onPlayerError(event) {
+            console.error('Player error:', event.data);
+        }
+
+        // Get interval in milliseconds
+        function getIntervalMs() {
+            const hours = parseInt(document.getElementById('hours').value) || 0;
+            const minutes = parseInt(document.getElementById('minutes').value) || 0;
+            const seconds = parseInt(document.getElementById('seconds').value) || 0;
+            return (hours * 3600 + minutes * 60 + seconds) * 1000;
+        }
+
+        // Start reminders
+        function startReminders() {
+            const intervalMs = getIntervalMs();
+            if (intervalMs < 1000) {
+                alert('Interval must be at least 1 second');
+                return;
+            }
+
+            // Request notification permission
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+
+            reminderInterval = setInterval(showReminder, intervalMs);
+            
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            
+            status.className = 'status active';
+            status.innerHTML = `
+                <h3>✅ Reminders Active</h3>
+                <p>Next reminder in ${formatTime(intervalMs / 1000)}</p>
+            `;
+        }
+
+        // Stop reminders
+        function stopReminders() {
+            if (reminderInterval) {
+                clearInterval(reminderInterval);
+                reminderInterval = null;
+            }
+            
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            
+            status.className = 'status';
+            status.innerHTML = `
+                <h3>Reminders Disabled</h3>
+                <p>Set up interval and press "Start"</p>
+            `;
+        }
+
+        // Show reminder
+        function showReminder() {
+            console.log('Showing reminder');
+            
+            // Show modal
+            reminderModal.style.display = 'block';
+            
+            // Try to focus window
+            if (window.focus) {
+                window.focus();
+            }
+
+            // Show browser notification
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('⏰ PostureProMax Reminder', {
+                    body: 'Time to take a break and do your posture exercises!',
+                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🧘</text></svg>',
+                    tag: 'posture-reminder',
+                    requireInteraction: true
+                });
+            }
+
+            // Play notification sound
+            try {
+                const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmAaBDGH0fPTgjMGHm7A7+OZURE');
+                audio.volume = 0.3;
+                audio.play().catch(() => console.log('Could not play audio'));
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+
+        // Hide reminder
+        function hideReminder() {
+            reminderModal.style.display = 'none';
+        }
+
+        // Start exercise
+        function startExercise() {
+            console.log('Starting exercises');
+            hideReminder();
+            currentExerciseIndex = 0;
+            showExercise(currentExerciseIndex);
+        }
+
+        // Show exercise
+        function showExercise(index) {
+            if (index >= exercises.length) {
+                completeAllExercises();
+                return;
+            }
+
+            if (index < 0) {
+                index = 0;
+            }
+
+            currentExerciseIndex = index;
+            const exercise = exercises[index];
+            
+            exerciseTitle.textContent = exercise.title;
+            exerciseDescription.textContent = exercise.description;
+            
+            // Create YouTube player
+            createPlayer(exercise.videoId, exercise.startTime, exercise.endTime);
+            
+            timeLeft = exercise.duration;
+            updateTimerDisplay();
+            
+            // Show/hide Previous button
+            previousBtn.style.display = index > 0 ? 'block' : 'none';
+            
+            exerciseContainer.style.display = 'block';
+            startExerciseTimer();
+        }
+
+        // Start exercise timer
+        function startExerciseTimer() {
+            if (exerciseTimer) {
+                clearInterval(exerciseTimer);
+            }
+
+            isPaused = false;
+            pauseBtn.textContent = '⏸️ Pause';
+            
+            exerciseTimer = setInterval(() => {
+                if (!isPaused) {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    updateProgress();
+                    
+                    if (timeLeft <= 0) {
+                        nextExercise();
+                    }
+                }
+            }, 1000);
+        }
+
+        // Update timer display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            exerciseTimerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const exercise = exercises[currentExerciseIndex];
+            const progress = ((exercise.duration - timeLeft) / exercise.duration) * 100;
+            progressFill.style.width = progress + '%';
+        }
+
+        // Previous exercise
+        function previousExercise() {
+            if (exerciseTimer) {
+                clearInterval(exerciseTimer);
+            }
+            
+            if (currentExerciseIndex > 0) {
+                showExercise(currentExerciseIndex - 1);
+            }
+        }
+
+        // Next exercise
+        function nextExercise() {
+            if (exerciseTimer) {
+                clearInterval(exerciseTimer);
+            }
+            
+            currentExerciseIndex++;
+            
+            if (currentExerciseIndex < exercises.length) {
+                setTimeout(() => {
+                    showExercise(currentExerciseIndex);
+                }, 2000);
+            } else {
+                completeAllExercises();
+            }
+        }
+
+        // Complete all exercises
+        function completeAllExercises() {
+            console.log('Completing all exercises');
+            
+            if (exerciseTimer) {
+                clearInterval(exerciseTimer);
+            }
+            
+            if (player && player.destroy) {
+                player.destroy();
+                player = null;
+            }
+            
+            exerciseContainer.style.display = 'none';
+            
+            // Update next reminder time
+            const intervalMs = getIntervalMs();
+            nextReminderTime.textContent = formatTime(intervalMs / 1000);
+            
+            // Show completion modal
+            completionModal.style.display = 'block';
+            
+            // Play success sound
+            try {
+                const audio = new Audio('data:audio/wav;base64,UklGRvIBAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV');
+                audio.volume = 0.5;
+                audio.play().catch(() => console.log('Could not play success audio'));
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+
+            // Auto-hide after 10 seconds if user doesn't click
+            setTimeout(() => {
+                if (completionModal.style.display === 'block') {
+                    hideCompletionModal();
+                }
+            }, 10000);
+        }
+
+        // Hide completion modal
+        function hideCompletionModal() {
+            completionModal.style.display = 'none';
+            
+            // Update status
+            if (reminderInterval) {
+                status.className = 'status active';
+                status.innerHTML = `
+                    <h3>✅ Reminders Active</h3>
+                    <p>Next reminder in ${formatTime(getIntervalMs() / 1000)}</p>
+                `;
+            }
+        }
+
+        // Toggle pause
+        function togglePause() {
+            isPaused = !isPaused;
+            
+            if (player && typeof player.getPlayerState === 'function') {
+                try {
+                    if (isPaused) {
+                        player.pauseVideo();
+                        pauseBtn.textContent = '▶️ Resume';
+                    } else {
+                        player.playVideo();
+                        pauseBtn.textContent = '⏸️ Pause';
+                    }
+                } catch (error) {
+                    console.error('Error controlling video:', error);
+                    pauseBtn.textContent = isPaused ? '▶️ Resume' : '⏸️ Pause';
+                }
+            } else {
+                pauseBtn.textContent = isPaused ? '▶️ Resume' : '⏸️ Pause';
+            }
+        }
+
+        // Skip exercise
+        function skipExercise() {
+            nextExercise();
+        }
+
+        // Format time
+        function formatTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            
+            let result = '';
+            if (hours > 0) result += hours + 'h ';
+            if (minutes > 0) result += minutes + 'min ';
+            if (secs > 0) result += secs + 'sec';
+            
+            return result || '0sec';
+        }
+
+        // Snooze reminder
+        function snoozeReminder() {
+            hideReminder();
+            setTimeout(showReminder, 5 * 60 * 1000);
+        }
+
+        // Test reminder
+        function testReminder() {
+            setTimeout(showReminder, 5000);
+            status.className = 'status active';
+            status.innerHTML = `
+                <h3>🧪 Start Now Mode</h3>
+                <p>Exercise reminder will appear in 5 seconds</p>
+            `;
+        }
+
+        // Event handlers
+        if (startBtn) startBtn.addEventListener('click', startReminders);
+        if (stopBtn) stopBtn.addEventListener('click', stopReminders);
+        if (testBtn) testBtn.addEventListener('click', testReminder);
+
+        if (document.getElementById('startExerciseBtn')) {
+            document.getElementById('startExerciseBtn').addEventListener('click', startExercise);
+        }
+        if (document.getElementById('snoozeBtn')) {
+            document.getElementById('snoozeBtn').addEventListener('click', snoozeReminder);
+        }
+        if (document.getElementById('dismissBtn')) {
+            document.getElementById('dismissBtn').addEventListener('click', hideReminder);
+        }
+        if (document.getElementById('completionOkBtn')) {
+            document.getElementById('completionOkBtn').addEventListener('click', hideCompletionModal);
+        }
+
+        if (previousBtn) previousBtn.addEventListener('click', previousExercise);
+        if (pauseBtn) pauseBtn.addEventListener('click', togglePause);
+        if (skipBtn) skipBtn.addEventListener('click', skipExercise);
+
+        // Completion modal click outside to close
+        if (completionModal) {
+            completionModal.addEventListener('click', (e) => {
+                if (e.target === completionModal) {
+                    hideCompletionModal();
+                }
+            });
+        }
+
+        // Console logging for debugging
+        console.log('PostureProMax app initialized');
+    </script>
+</body>
+</html>
